@@ -110,3 +110,31 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.m
     card.addEventListener('pointerleave', () => { card.style.transform = ''; });
   });
 }
+
+// Invite visitors after they've reached the end of the page; once per tab session.
+const studioPopup = document.querySelector('.studio-popup');
+if (studioPopup) {
+  const popupClosedKey = 'brave-studio-popup-shown';
+  const hasSeenPopup = () => {
+    try { return sessionStorage.getItem(popupClosedKey) === 'yes'; }
+    catch { return false; }
+  };
+  const markPopupSeen = () => {
+    try { sessionStorage.setItem(popupClosedKey, 'yes'); }
+    catch { /* Dialog remains usable when storage is unavailable. */ }
+  };
+  const maybeShowStudioPopup = () => {
+    const nearPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24;
+    if (nearPageEnd && !hasSeenPopup() && !studioPopup.open) {
+      markPopupSeen();
+      studioPopup.showModal();
+    }
+  };
+  window.addEventListener('scroll', maybeShowStudioPopup, { passive: true });
+  studioPopup.querySelectorAll('.popup-close,.popup-dismiss').forEach(button => {
+    button.addEventListener('click', () => studioPopup.close());
+  });
+  studioPopup.addEventListener('click', event => {
+    if (event.target === studioPopup) studioPopup.close();
+  });
+}
